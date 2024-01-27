@@ -186,3 +186,34 @@ Now if that attached class calls attach itself, then that will run.
 
 When you were setting depth inside attach, you were setting in on the new node after its constructor runs. This means that the nested attach finishes running first, so it gets the wrong depth
 "]
+
+### Camera ###
+
+Camera has currently 3 major viewmodes.
+-Platformer
+-MouseAndKeyBoard
+-Static
+
+...
+
+### Ray2 ###
+
+Ray2 is a ray class used to do 2d raycasting calculations.
+
+### namespace LinearAlgebra ###
+
+The LinearAlgebra currently mostly holds the underlying utilities for raycasting.
+
+CollisionData RayVsRay2d(Ray& _v, Ray _w);
+
+### CollisionData ###
+
+CollisionData (soon to be renamed RayCastingHitData) is a struct containing the following data:
+```c++
+struct{
+    float collision_time;            //Basically a value representing where on the ray is intersecting relative to it's length
+    float collision_time_other;      
+    bool hit_within_bounds;          //Is true if both collision times are between or equal to 0 and 1.
+    olc::vf2d intersection_point;    //Where the rays intersect
+}
+```
