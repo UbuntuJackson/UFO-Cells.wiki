@@ -5,22 +5,15 @@ Welcome to the UFO-Cells wiki!
 UFO-Cells is a game engine mainly aimed at creating 2D video games, mainly focusing at destructible bitmap terrain.
 It currently features:
 -A simple camera system with mainly 2 view modes [WIP]
-
 -A state machine making transitions such as loading screens easier
-
 -A json loading interface [WIP]
-
 -A collision system based in CollisionBody, featuring bitmap collision [WIP]
-
 
 Plans:
 
 -A sturdy system for destructible bitmapterrain
-
 -A "SleepwalkerBody"
-
 -Water and falling sand simulators.
-
 -A level editor
 
 
