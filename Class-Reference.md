@@ -1,2 +1,206 @@
 UFO-Cells aims to wrap everything in either a class or a namespace according to C++ fashion.
 Here I'm gonna try to list all the classes and what they are all about.
+
+#[! Does not exist] ### Menu ###
+
+```c++
+class Menu : public ufo::Fundamental{
+    int selected_index;
+    int GetWrappedIndex(int _change_in_position){
+        if(_change_in_position >= 1){
+            selected_index--;
+            if(selected_index) selected_index = buttons.size()-1;        
+        }
+        if(_change_in_position <= -1){
+            selected_index++;
+            if(selected_index > buttons.size()-1) selected_index = 0;        
+        }     
+    }
+    void Update();
+    void EngineUpdate(){
+        Wrap(game->GetMouseWheel());
+        Update();
+    }
+}
+```
+
+#[! Does not exist] ### ufo::Fundamental ###
+
+```c++
+namespace ufo{
+
+class Fundamental{
+    int engine_obj_id;
+    //for debugging purposes
+    virtual void Speak(){std::cout << "I am a UfoFundamental with engine_obj_id: " << engine_obj_id << std::endl;}
+    
+    void GetEngineObjId(){return engine_obj_id}
+    virtual void Update(){} //empty
+    virtual void Draw(Camera* _camera){} //empty
+    virtual void IrresponsibleUpdate(){} //empty
+    virtual void IrresponsibleDraw(Camera* _camera){} //empty
+};
+
+}
+```
+### Container ###
+
+```c++
+template<typename T>
+class Container{
+public:
+    Level* level;
+    std::vector<T*> container;
+    std::function<void(int)> remove_ptr = [&](int _id){
+        for(int i = 0; i < container.size(); i++){
+            if(container[i]->GetID() == _id){
+                container.erase(container.begin() + i);
+            }
+        }
+        std::cout << container.size() << std::endl;
+    };
+    Container(Level* _level) : level{_level}{}
+    T* GetByID(int _id){
+        for(auto p : container){
+            if(p->GetID() == _id) return p;
+        }
+        return nullptr;
+    }
+    template<typename ...Args>
+    T* New(Args ...args){
+        //std::unique_ptr<T> instance = std::make_unique<T>(args ...);
+        //container.push_back(instance.get());
+        //level->actors.push_back(std::move(instance));
+        T* act = new T(args ...);
+        act->remove_pointer_from_container = remove_ptr;
+        container.push_back(act);
+        level->actors.push_back(act);
+    }
+};
+```
+
+Basically I added something I call a Container.
+It is a template class which allows additional accessability to the instances you add with it.
+
+When you just push back a pointer to a new object in the game, it will be contained in actors under a common basetype. This is the vector that is iterated through when the level is updating. However if you intantiate Container like this
+```c++
+Container<Penguin> penguin{this};
+```
+you will now be able to add it by doing
+
+```c++
+penguin.New(position, ...)
+```
+
+And you can access a specific penguin by doing
+```c++
+Penguin specific_penguin = penguin.GetByID(id);
+```
+
+### Fundamental ###
+
+The Fundamental is similar to Node in godot, where you can "attach" it to another node, and it's Update function will run by default. A callback for Draw() will be added ASAP.
+
+Fundamental has a method called Attach(), which takes a variable number of arguments, which can be a one or various types. It generates a pointer of type T and returns said pointer, T*. What it also does is that it adds it to an std::vector called nodes, and said vector is iterated through to run the Update function and UpdateCallbacks on each function.
+
+UpdateCallbacks() is a recursive function and prioritises calling this.Update() first to achieve a structured order.
+
+```c++
+class Fundamental{
+public:
+    Fundamental* parent = nullptr;
+    std::vector<Fundamental*> nodes;
+
+    int depth = 0;
+    std::string name = "";
+
+    Fundamental(){}
+    Fundamental(std::string _name) : name{_name}{}
+
+    template<typename T, typename ... Args>
+    T* Attach(Args ...args){
+        T *node = new T(args ...);
+        node->parent = this;
+        nodes.push_back(node);
+        return node;
+    }
+
+    void PrintTree(int _depth = 0){
+        std::string indent = "";
+        for(int _ = 0; _ < _depth; _++) indent += std::string("    ");
+        Console::Out(std::string(indent) + " " + name);
+        for(auto node : nodes){
+            node->PrintTree(_depth+1);
+        }
+    }
+
+    virtual void Update(){}
+    void UpdateCallbacks(){
+        Console::Out(name, "Update");
+        Update();
+        for(int i = 0; i < nodes.size(); i++){
+            nodes[i]->UpdateCallbacks();
+        }
+    }
+    ~Fundamental(){
+        for(auto node : nodes){
+            delete node;
+        }
+        Console::Out(name, "Destructor");
+    }
+};
+```
+
+#[Example]
+
+```c++
+#include <ufo/game.h>
+#include <ufo/fundamental.h>
+#include <ufo/console.h>
+#include "derived_fundamental.h"
+#include <memory>
+
+class PGE_Derived : public Game{
+public:
+
+    std::unique_ptr<Fundamental> main = std::make_unique<Fundamental>("main");    
+
+    Fundamental* fun1 = main->Attach<Fundamental>("fun1");
+    Fundamental* fun2 = main->Attach<Fundamental>("fun2");
+    Fundamental* fun3 = fun1->Attach<Fundamental>("fun3");
+    DerivedFundamental* derived = fun1->Attach<DerivedFundamental>();
+
+    PGE_Derived() : Game(){
+        fun2->Attach<DerivedFundamental>();
+    }
+
+    bool OnUserCreate(){
+        main->PrintTree();
+        return true;
+    }
+
+    bool OnUserUpdate(float fElapsedTime){
+        main->UpdateCallbacks();
+        return true;
+    }
+};
+
+int main(){
+    PGE_Derived game;
+	if (game.Construct(400, 200, 1, 1, false, true, true))
+		game.Start();
+
+	return 0;
+}
+```
+
+#[Warning! Please don't grab values of **this** during Attach()]
+
+Here's a quote from Fluff who helped me make this:
+Quote[
+tbh the control flow isn't too complex here. Whenever you call attach, the constructor for the attached class runs.
+
+Now if that attached class calls attach itself, then that will run.
+
+When you were setting depth inside attach, you were setting in on the new node after its constructor runs. This means that the nested attach finishes running first, so it gets the wrong depth
+"]
