@@ -1,7 +1,8 @@
 UFO-Cells aims to wrap everything in either a class or a namespace according to C++ fashion.
 Here I'm gonna try to list all the classes and what they are all about.
 
-#[! Does not exist] ### Menu ###
+### Menu ###
+#[! Does not exist]
 
 ```c++
 class Menu : public ufo::Fundamental{
@@ -24,25 +25,6 @@ class Menu : public ufo::Fundamental{
 }
 ```
 
-#[! Does not exist] ### ufo::Fundamental ###
-
-```c++
-namespace ufo{
-
-class Fundamental{
-    int engine_obj_id;
-    //for debugging purposes
-    virtual void Speak(){std::cout << "I am a UfoFundamental with engine_obj_id: " << engine_obj_id << std::endl;}
-    
-    void GetEngineObjId(){return engine_obj_id}
-    virtual void Update(){} //empty
-    virtual void Draw(Camera* _camera){} //empty
-    virtual void IrresponsibleUpdate(){} //empty
-    virtual void IrresponsibleDraw(Camera* _camera){} //empty
-};
-
-}
-```
 ### Container ###
 
 ```c++
