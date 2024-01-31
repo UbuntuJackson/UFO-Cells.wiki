@@ -1,4 +1,4 @@
-### Build UFO-Cells (Linux) ###
+### How to Build UFO-Cells (Linux) ###
 
 UFO-Cells does under the hood use a graphics toolkit called PixelGameEngine. PixelGameEngine depends on OpenGL. On Windows those dependencies are already installed by the drivers, but on Linux there are a few additional things you need to install.
 ```
