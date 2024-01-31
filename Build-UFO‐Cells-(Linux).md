@@ -86,7 +86,7 @@ int main(){
 ```cmake
 cmake_minimum_required(VERSION 3.10)
 
-project(RayTest)
+project(ExecutableName)
 add_subdirectory(external/UFO-Cells) #CMakeLists.txt for engine is in folder called "engine"
 
 set(
@@ -104,4 +104,5 @@ target_link_libraries(${PROJECT_NAME} PUBLIC UFOCells)
 cd build
 cmake .. -DCMAKE_CXX_FLAGS="-ggdb"
 make
+./ExecutableName
 ```
