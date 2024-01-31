@@ -1,4 +1,4 @@
-### How to Build UFO-Cells (Linux) ###
+### Dependencies ###
 
 UFO-Cells does under the hood use a graphics toolkit called PixelGameEngine. PixelGameEngine depends on OpenGL. On Windows those dependencies are already installed by the drivers, but on Linux there are a few additional things you need to install.
 ```
@@ -10,6 +10,7 @@ install libthread-pool-dev?
 Do you need libopenal-dev?
 ```
 
+### Structure ###
 A typical UFO-Cells project ought to look like this.\n
 
 ```
@@ -21,6 +22,7 @@ root
  |_CMakeLists.txt
 ```
 
+### Example Project ###
 Thus you need to create a folder called "build", "external", "res", "external" and then a "CMakeLists.txt" file.
 1. Open /root in terminal.
 
@@ -98,7 +100,7 @@ add_executable(${PROJECT_NAME} ${SRC})
 
 target_link_libraries(${PROJECT_NAME} PUBLIC UFOCells)
 ```
-
+### Build and Run ###
 5.
 ```
 cd build
