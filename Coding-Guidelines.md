@@ -17,7 +17,7 @@ When initializing class member variables, directly call the constructor of the o
 Instead of writing for example: camera{Camera(this)} you write camera(this).
 I also wanna add that members should be initialized in definition (.cpp) and never in the headerfile (.h).
 
-[!][CURRENTLY UNDER DEBATE] Member variables should start with m_. (Not implemented yet)
+[ ! ][ CURRENTLY UNDER DEBATE ] Member variables should start with m_. (Not implemented yet)
 
 No shortenings of variables unless it is absolutely necessary.
 ```c++
