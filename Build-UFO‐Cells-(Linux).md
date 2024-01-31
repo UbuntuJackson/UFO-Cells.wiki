@@ -82,6 +82,23 @@ int main(){
 }
 ```
 
+6. Make a CMakeLists.txt in /root.
+```cmake
+cmake_minimum_required(VERSION 3.10)
+
+project(RayTest)
+add_subdirectory(external/UFO-Cells) #CMakeLists.txt for engine is in folder called "engine"
+
+set(
+    SRC
+    src/main.cpp
+)
+
+add_executable(${PROJECT_NAME} ${SRC})
+
+target_link_libraries(${PROJECT_NAME} PUBLIC UFOCells)
+```
+
 5.
 ```
 cd build
