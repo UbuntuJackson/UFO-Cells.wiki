@@ -278,3 +278,19 @@ RemoveAsset attempts to remove an olc::Decal and an olc::Sprite depending on wha
 ```c++
 void RemoveAsset(std::string _name);
 ```
+
+Example:
+```c++
+bool OnUserCreate(){
+    AssetManager::Get().LoadSprite("../res/test.png", "test");
+    AssetManager::Get().LoadSprite("../res/test.png", "test");
+    AssetManager::Get().LoadDecal("../res/test.png", "test2");
+    AssetManager::Get().LoadDecal("../res/00.png", "00");
+    AssetManager::Get().LoadDecal("../res/00.png", "00");
+    AssetManager::Get().RemoveAsset("00");
+    AssetManager::Get().RemoveAsset("test");
+    AssetManager::Get().RemoveAsset("unicorn");
+    AssetManager::Get().RemoveAsset("test2");
+    return true;
+}
+```
