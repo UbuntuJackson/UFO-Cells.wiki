@@ -217,3 +217,64 @@ struct{
     olc::vf2d intersection_point;    //Where the rays intersect
 }
 ```
+
+### AssetManager ###
+AssetManager is a singleton class which contains assets. It's contents you can access via the Get() method, which will provide you with a static instance of AssetManager.
+
+```c++
+class AssetManager{
+public:
+    AssetManager() = default;
+    std::map<std::string, std::unique_ptr<olc::Sprite>> sprites;
+    std::map<std::string,std::unique_ptr<olc::Decal>> decals;
+
+    std::map<std::string, std::unique_ptr<olc::Sprite>>& GetSprites();
+    void LoadSprite(const std::string& _path, const std::string& _name);
+    olc::Sprite* GetSprite(std::string _name);
+    std::map<std::string, std::unique_ptr<olc::Decal>>& GetDecals();
+    void LoadDecal(const std::string& _path, const std::string& _name); //wouldn't this load both a sprite and a decal? And should the load functions return something?
+    olc::Decal* GetDecal(std::string _name);
+    void RemoveAsset(std::string _name);
+
+    static AssetManager& Get(){static AssetManager self; return self;} //this practically makes AssetManager global.
+
+};
+```
+
+AssetManager features the following functions to use it:
+
+GetSprites() gives you the std::map containing the sprites currently loaded.
+```c++
+std::map<std::string, std::unique_ptr<olc::Sprite>>& GetSprites();
+```
+
+LoadSprite loads an olc::Sprite from specified path, but does not load a Decal.
+```c++
+void LoadSprite(const std::string& _path, const std::string& _name);
+```
+
+GetSprite returns a pointer to the olc::Sprite which you can pass into a drawing call.
+```c++
+olc::Sprite* GetSprite(std::string _name);
+```
+
+GetDecals() gives you the std::map containing the decals currently loaded.
+```c++
+std::map<std::string, std::unique_ptr<olc::Decal>>& GetDecals();
+```
+
+LoadDecal loads an olc::Decal and an olc::Sprite.
+```c++
+void LoadDecal(const std::string& _path, const std::string& _name);
+```
+
+GetDecal returns a pointer to the olc::Decal which you can pass into a drawing call.
+```c++
+olc::Decal* GetDecal(std::string _name);
+```
+
+RemoveAsset attempts to remove an olc::Decal and an olc::Sprite depending on what you have loaded. If you have an olc::Sprite but not a decal, console will inform you that there was only an olc::Sprite to remove.
+
+```c++
+void RemoveAsset(std::string _name);
+```
